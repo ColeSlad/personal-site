@@ -152,11 +152,11 @@ export default function Projects() {
 
             <a href="https://github.com/ColeSlad/hackathon" target="_blank" rel="noopener noreferrer" className="project-card">
               <div className="exp-head">
-                <span className="exp-role">trojan hacks — 2nd place</span>
+                <span className="exp-role">trojan hacks — 2nd overall, 1st in track</span>
               </div>
               <div className="exp-company">React · OpenAI API · Google Maps API</div>
               <ul className="exp-bullets">
-                <li>AI + Google Maps hackathon project, 2nd place</li>
+                <li>AI + Google Maps hackathon project. Second place overall, first place in track.</li>
               </ul>
               {/*
               <ul className="exp-bullets">

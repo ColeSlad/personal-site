@@ -51,6 +51,6 @@ export const projects = [
     name: "Trojan Hacks",
     href: "https://github.com/ColeSlad/hackathon",
     tech: "React · OpenAI API · Google Maps API",
-    description: "AI and Google Maps hackathon project. Second place.",
+    description: "AI and Google Maps hackathon project. Second place overall, first place in track.",
   },
 ];
