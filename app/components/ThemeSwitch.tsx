@@ -105,6 +105,21 @@ export default function ThemeSwitch({ returnToMain = false }: { returnToMain?: b
     >
       {!returnToMain && (
         <span className="switch-portal" aria-hidden="true">
+          <svg className="switch-portal-field" focusable="false">
+            <filter id={`${lensFilterId}-veins`} x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.05 0.011" numOctaves="3" seed="4" />
+              <feColorMatrix values="1.3 0 0 0 -0.2  0.45 0 0 0 -0.2  1.9 0 0 0 -0.25  2.2 0 0 0 -0.92" />
+            </filter>
+            <rect width="100%" height="100%" filter={`url("#${lensFilterId}-veins")`} />
+          </svg>
+          <svg className="switch-portal-field switch-portal-shimmer" focusable="false">
+            <filter id={`${lensFilterId}-shimmer`} x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.09 0.02" numOctaves="2" seed="11" />
+              <feColorMatrix values="0 0 0 0 0.93  0 0 0 0 0.72  0 0 0 0 1  0 3.4 0 0 -1.75" />
+            </filter>
+            <rect width="100%" height="100%" filter={`url("#${lensFilterId}-shimmer")`} />
+          </svg>
+          <span className="switch-portal-tint" />
           {PORTAL_MOTES.map(([x, drift, duration, delay]) => (
             <span key={x} className="switch-portal-mote" style={{
               left: `${x}%`,
