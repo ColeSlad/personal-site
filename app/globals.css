@@ -491,7 +491,7 @@ html[data-theme-swap] .theme-switch::before,
   position: absolute;
   inset: 0;
   background: linear-gradient(to right,
-    #07020ee6 0%, #0b0315cc 38%, #1a063370 62%, #5a18a333 82%, #9b3cf066 100%);
+    #07020ef2 0%, #07020ee6 55%, #0b0315c7 72%, #2a0a5266 87%, #9b3cf066 100%);
   pointer-events: none;
 }
 
