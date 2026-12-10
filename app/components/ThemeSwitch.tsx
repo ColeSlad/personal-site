@@ -3,16 +3,11 @@
 import { useCallback, useEffect, useId, useRef, type PointerEvent } from "react";
 import { ThemeTransitionLink } from "./ThemeTransition";
 
-// Six thin arms winding from the outer haze into the core, in a 200×200 box centered on 0,0.
-const PORTAL_ARMS = [0, 1, 2, 3, 4, 5].map((arm) => {
-  const points = [];
-  for (let t = 0; t <= 1.0001; t += 0.02) {
-    const radius = 9 + 91 * Math.pow(t, 1.4);
-    const angle = (arm * Math.PI) / 3 + t * Math.PI * 1.5;
-    points.push(`${(radius * Math.cos(angle)).toFixed(1)} ${(radius * Math.sin(angle)).toFixed(1)}`);
-  }
-  return `M${points.join("L")}`;
-});
+// Motes drifting up through the portal: left %, sideways drift px, duration s, delay s.
+const PORTAL_MOTES = [
+  [12, -26, 7, 0], [30, -14, 9, -3], [48, -8, 6.5, -1.5], [66, 6, 8, -5],
+  [82, -4, 10, -2], [20, -32, 8.5, -6], [56, -18, 7.5, -4], [74, -10, 9.5, -7],
+];
 
 export default function ThemeSwitch({ returnToMain = false }: { returnToMain?: boolean }) {
   const lensFilterId = `mode-lens-${useId()}`;
@@ -108,6 +103,32 @@ export default function ThemeSwitch({ returnToMain = false }: { returnToMain?: b
       onBlur={stopAura}
       onClick={stopAura}
     >
+      {!returnToMain && (
+        <span className="switch-portal" aria-hidden="true">
+          <svg className="switch-portal-field" focusable="false">
+            <filter id={`${lensFilterId}-veins`} x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.05 0.011" numOctaves="3" seed="4" />
+              <feColorMatrix values="1.3 0 0 0 -0.2  0.45 0 0 0 -0.2  1.9 0 0 0 -0.25  2.2 0 0 0 -0.92" />
+            </filter>
+            <rect width="100%" height="100%" filter={`url("#${lensFilterId}-veins")`} />
+          </svg>
+          <svg className="switch-portal-field switch-portal-shimmer" focusable="false">
+            <filter id={`${lensFilterId}-shimmer`} x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.09 0.02" numOctaves="2" seed="11" />
+              <feColorMatrix values="0 0 0 0 0.93  0 0 0 0 0.72  0 0 0 0 1  0 3.4 0 0 -1.75" />
+            </filter>
+            <rect width="100%" height="100%" filter={`url("#${lensFilterId}-shimmer")`} />
+          </svg>
+          {PORTAL_MOTES.map(([x, drift, duration, delay]) => (
+            <span key={x} className="switch-portal-mote" style={{
+              left: `${x}%`,
+              ["--drift" as string]: `${drift}px`,
+              animationDuration: `${duration}s`,
+              animationDelay: `${delay}s`,
+            }} />
+          ))}
+        </span>
+      )}
       <span className="theme-switch-label">{returnToMain ? "back to main" : "press me"}</span>
       <span className="switch-aura" aria-hidden="true">
         <span className="switch-aura-cloud">
@@ -131,30 +152,6 @@ export default function ThemeSwitch({ returnToMain = false }: { returnToMain?: b
         backdropFilter: `url("#${lensFilterId}")`,
         WebkitBackdropFilter: `url("#${lensFilterId}")`,
       }} />
-      {!returnToMain && (
-        <span className="switch-portal" aria-hidden="true">
-          <span className="switch-portal-vortex">
-            <svg className="switch-portal-spiral" viewBox="-100 -100 200 200" focusable="false">
-              <defs>
-                <radialGradient id={`${lensFilterId}-arm`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100">
-                  <stop offset="0.1" stopColor="#fff4df" />
-                  <stop offset="0.3" stopColor="var(--aura-warm)" />
-                  <stop offset="0.55" stopColor="var(--aura-rose)" />
-                  <stop offset="0.8" stopColor="var(--aura-violet)" stopOpacity="0.5" />
-                  <stop offset="1" stopColor="var(--aura-violet)" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <g className="switch-portal-glow" stroke={`url("#${lensFilterId}-arm")`}>
-                {PORTAL_ARMS.map((d) => <path key={d} d={d} />)}
-              </g>
-              <g className="switch-portal-arms" stroke={`url("#${lensFilterId}-arm")`}>
-                {PORTAL_ARMS.map((d) => <path key={d} d={d} pathLength={100} />)}
-              </g>
-            </svg>
-          </span>
-          <span className="switch-portal-core" />
-        </span>
-      )}
       <span ref={cursor} className="switch-aura-cursor" aria-hidden="true" />
     </ThemeTransitionLink>
   );

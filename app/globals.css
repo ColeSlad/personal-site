@@ -284,18 +284,10 @@ html, body {
   transition: color 180ms, background 180ms;
 }
 
-/* A faint glow peels off the rail's inner edge onto the main page. */
-.theme-switch:not(.theme-switch-return) {
-  box-shadow:
-    inset 1px 0 0 #f1bd8259,
-    -4px 0 22px -4px #dc83bd73,
-    -18px 0 64px -14px #a67aee66;
-}
-
 .theme-switch::before {
   content: "";
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: 0;
   background: var(--switch-highlight);
   opacity: 0;
@@ -376,6 +368,17 @@ html[data-theme-swap] .theme-switch::before,
   clip-path: inset(0 -380px 0 0);
 }
 
+/* On the main page the hover light stays close to the portal rail. */
+.theme-switch:not(.theme-switch-return) .switch-aura {
+  inset: 0 0 0 -60px;
+  clip-path: none;
+  mask-image: linear-gradient(to right, transparent, #000 60px);
+}
+
+.theme-switch:not(.theme-switch-return) .switch-aura-cloud {
+  left: calc(var(--aura-x, 50%) + 24px);
+}
+
 .switch-aura-cloud {
   position: absolute;
   left: calc(var(--aura-x, 50%) - var(--aura-direction) * 36px);
@@ -432,101 +435,102 @@ html[data-theme-swap] .theme-switch::before,
   transition: opacity 500ms ease-out, visibility 0s 500ms;
 }
 
-/* A small portal always turns on the rail's inner edge; hovering opens it wider and faster. */
+/* The main page's rail is itself a portal: churning violet energy, drifting motes, a short spill of light. */
 .switch-portal {
   position: absolute;
-  z-index: 2;
-  left: -18px;
-  top: 50%;
-  width: 72px;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  transition: transform 600ms cubic-bezier(0.2, 0.9, 0.25, 1.2);
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, #1c0733, #3a0d66 30%, #2a0a52 62%, #170527);
+  clip-path: inset(0 0 0 -44px);
+  transition: filter 450ms ease-out;
 }
 
-/* A faint haze so the spiral fades into the page instead of ending at a rim. */
+/* Bright inner rim along the page edge. */
 .switch-portal::before {
   content: "";
   position: absolute;
-  inset: -40%;
+  z-index: 1;
+  inset: 0;
+  box-shadow: inset 2px 0 0 #d9a2ff99, inset 14px 0 22px -10px #b45cffaa, inset 0 0 40px #0008;
+  pointer-events: none;
+}
+
+/* Light spilling a little onto the page. */
+.switch-portal::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 100%;
+  bottom: 0;
+  width: 40px;
+  background: linear-gradient(to left, #a24dff55, #7a2fd622 45%, transparent);
+  transform-origin: right;
+  animation: portalBreathe 3.6s ease-in-out infinite alternate;
+  transition: transform 450ms ease-out;
+}
+
+.switch-portal-field {
+  position: absolute;
+  top: -40%;
+  left: 0;
+  width: 100%;
+  height: 180%;
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  will-change: transform;
+  animation: portalChurn 9s ease-in-out infinite alternate;
+}
+
+.switch-portal-shimmer {
+  opacity: 0.45;
+  animation: portalChurn 5.5s ease-in-out -3s infinite alternate-reverse;
+}
+
+.switch-portal-mote {
+  position: absolute;
+  bottom: -6px;
+  width: 3px;
+  height: 3px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--aura-violet) 30%, transparent), color-mix(in srgb, var(--aura-rose) 10%, transparent) 55%, transparent);
-  animation: portalPulse 3.2s ease-in-out infinite alternate;
+  background: #f4e2ff;
+  box-shadow: 0 0 6px 2px #b45cffcc;
+  opacity: 0;
+  animation: portalMote 8s linear infinite;
 }
 
 .theme-switch[data-aura-active] .switch-portal,
+.theme-switch:hover .switch-portal,
 .theme-switch:focus-visible .switch-portal {
-  transform: translate(-50%, -50%) scale(1.45);
+  filter: brightness(1.4) saturate(1.2);
 }
 
-/* Two nested spins: the slow one never stops, the fast one runs only while open. */
-.switch-portal-vortex {
-  position: absolute;
-  inset: 0;
-  animation: portalSpin 1.4s linear infinite paused;
+.theme-switch[data-aura-active] .switch-portal::after,
+.theme-switch:hover .switch-portal::after,
+.theme-switch:focus-visible .switch-portal::after {
+  transform: scaleX(1.1);
 }
 
-.theme-switch[data-aura-active] .switch-portal-vortex,
-.theme-switch:focus-visible .switch-portal-vortex {
-  animation-play-state: running;
+.theme-switch:not(.theme-switch-return) .theme-switch-label {
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 8px #10031f, 0 0 16px #10031f;
 }
 
-.switch-portal-spiral {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  mask-image: radial-gradient(closest-side, #000 35%, transparent);
-  mix-blend-mode: screen;
-  animation: portalSpin 7s linear infinite;
+@keyframes portalChurn {
+  from { transform: translate3d(0, -12%, 0) scaleX(1.15); }
+  to { transform: translate3d(0, 12%, 0) scaleX(1); }
 }
 
-.switch-portal-spiral g {
-  fill: none;
-  stroke-linecap: round;
+@keyframes portalBreathe {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
 }
 
-.switch-portal-glow {
-  stroke-width: 9;
-  opacity: 0.6;
-  filter: blur(4px);
-}
-
-/* Dashes stream along each arm toward the core. */
-.switch-portal-arms {
-  stroke-width: 2.2;
-  stroke-dasharray: 16 4;
-  animation: portalInflow 1.2s linear infinite;
-}
-
-.theme-switch[data-aura-active] .switch-portal-arms,
-.theme-switch:focus-visible .switch-portal-arms {
-  animation-duration: 0.45s;
-}
-
-.switch-portal-core {
-  position: absolute;
-  inset: 40%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #000 0 52%, #1a0f2a 70%, transparent 76%);
-  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--aura-warm) 60%, transparent),
-    0 0 22px 6px color-mix(in srgb, var(--aura-violet) 35%, transparent);
-  animation: portalPulse 1.6s ease-in-out infinite alternate;
-}
-
-@keyframes portalSpin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes portalInflow {
-  to { stroke-dashoffset: 20; }
-}
-
-@keyframes portalPulse {
-  from { transform: scale(0.9); }
-  to { transform: scale(1.12); }
+@keyframes portalMote {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(var(--drift), -50vh); }
+  85% { opacity: 0.8; }
+  100% { transform: translate(calc(var(--drift) * 0.3), -100vh); opacity: 0; }
 }
 
 .theme-switch[data-aura-active] .switch-page-lens {
@@ -1343,12 +1347,13 @@ html[data-theme-swap="original"] {
   }
 
   .switch-aura-layer,
-  .switch-portal::before,
-  .switch-portal-vortex,
-  .switch-portal-spiral,
-  .switch-portal-arms,
-  .switch-portal-core {
+  .switch-portal::after,
+  .switch-portal-field {
     animation: none;
+  }
+
+  .switch-portal-mote {
+    display: none;
   }
 
   .switch-portal {
