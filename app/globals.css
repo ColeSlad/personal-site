@@ -287,9 +287,9 @@ html, body {
 /* A faint glow peels off the rail's inner edge onto the main page. */
 .theme-switch:not(.theme-switch-return) {
   box-shadow:
-    inset 1px 0 0 #f1bd8226,
-    -4px 0 18px -6px #dc83bd40,
-    -14px 0 48px -18px #a67aee38;
+    inset 1px 0 0 #f1bd8259,
+    -4px 0 22px -4px #dc83bd73,
+    -18px 0 64px -14px #a67aee66;
 }
 
 .theme-switch::before {
