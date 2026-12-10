@@ -435,24 +435,15 @@ html[data-theme-swap] .theme-switch::before,
   transition: opacity 500ms ease-out, visibility 0s 500ms;
 }
 
-/* The main page's rail is itself a portal: churning violet energy, drifting motes, a short spill of light. */
+/* The main page's rail is itself a portal: hard violet bands deepening to the right, drifting motes, a short spill of light. */
 .switch-portal {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(180deg, #1c0733, #3a0d66 30%, #2a0a52 62%, #170527);
+  background: linear-gradient(to right,
+    #12051f 0 20%, #230a3f 20% 40%, #3a1068 40% 60%, #5a18a3 60% 80%, #8a2be2 80%);
   clip-path: inset(0 0 0 -44px);
   transition: filter 450ms ease-out;
-}
-
-/* Bright inner rim along the page edge. */
-.switch-portal::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  box-shadow: inset 2px 0 0 #d9a2ff99, inset 14px 0 22px -10px #b45cffaa, inset 0 0 40px #0008;
-  pointer-events: none;
 }
 
 /* Light spilling a little onto the page. */
@@ -467,23 +458,6 @@ html[data-theme-swap] .theme-switch::before,
   transform-origin: right;
   animation: portalBreathe 3.6s ease-in-out infinite alternate;
   transition: transform 450ms ease-out;
-}
-
-.switch-portal-field {
-  position: absolute;
-  top: -40%;
-  left: 0;
-  width: 100%;
-  height: 180%;
-  opacity: 0.75;
-  mix-blend-mode: screen;
-  will-change: transform;
-  animation: portalChurn 9s ease-in-out infinite alternate;
-}
-
-.switch-portal-shimmer {
-  opacity: 0.45;
-  animation: portalChurn 5.5s ease-in-out -3s infinite alternate-reverse;
 }
 
 .switch-portal-mote {
@@ -513,11 +487,6 @@ html[data-theme-swap] .theme-switch::before,
 .theme-switch:not(.theme-switch-return) .theme-switch-label {
   color: #fff;
   text-shadow: 0 0 3px #000, 0 0 8px #10031f, 0 0 16px #10031f;
-}
-
-@keyframes portalChurn {
-  from { transform: translate3d(0, -12%, 0) scaleX(1.15); }
-  to { transform: translate3d(0, 12%, 0) scaleX(1); }
 }
 
 @keyframes portalBreathe {
@@ -1347,8 +1316,7 @@ html[data-theme-swap="original"] {
   }
 
   .switch-aura-layer,
-  .switch-portal::after,
-  .switch-portal-field {
+  .switch-portal::after {
     animation: none;
   }
 
