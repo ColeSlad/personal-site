@@ -373,10 +373,6 @@ html[data-theme-swap] .theme-switch::before,
   clip-path: inset(0);
 }
 
-.theme-switch:not(.theme-switch-return) .switch-page-lens {
-  display: none;
-}
-
 .switch-aura-cloud {
   position: absolute;
   left: calc(var(--aura-x, 50%) - var(--aura-direction) * 36px);
