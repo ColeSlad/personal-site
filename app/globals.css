@@ -432,25 +432,44 @@ html[data-theme-swap] .theme-switch::before,
   transition: opacity 500ms ease-out, visibility 0s 500ms;
 }
 
-/* A spiral vortex opens inside the lens as the hover's pull builds. */
+/* A small portal always turns on the rail's inner edge; hovering opens it wider and faster. */
 .switch-portal {
-  position: fixed;
+  position: absolute;
   z-index: 2;
-  left: var(--lens-x, 50%);
-  top: var(--lens-y, 50%);
-  width: calc(var(--aura-radius) * 1.15);
+  left: -18px;
+  top: 50%;
+  width: 72px;
   aspect-ratio: 1;
-  transform: translate(-50%, -50%) scale(calc(0.25 + var(--aura-pull, 0) * 0.75));
+  transform: translate(-50%, -50%);
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 450ms ease-out, visibility 0s 450ms;
+  transition: transform 600ms cubic-bezier(0.2, 0.9, 0.25, 1.2);
 }
 
-.theme-switch[data-aura-active] .switch-portal {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 300ms ease-out;
+/* A faint haze so the spiral fades into the page instead of ending at a rim. */
+.switch-portal::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--aura-violet) 30%, transparent), color-mix(in srgb, var(--aura-rose) 10%, transparent) 55%, transparent);
+  animation: portalPulse 3.2s ease-in-out infinite alternate;
+}
+
+.theme-switch[data-aura-active] .switch-portal,
+.theme-switch:focus-visible .switch-portal {
+  transform: translate(-50%, -50%) scale(1.45);
+}
+
+/* Two nested spins: the slow one never stops, the fast one runs only while open. */
+.switch-portal-vortex {
+  position: absolute;
+  inset: 0;
+  animation: portalSpin 1.4s linear infinite paused;
+}
+
+.theme-switch[data-aura-active] .switch-portal-vortex,
+.theme-switch:focus-visible .switch-portal-vortex {
+  animation-play-state: running;
 }
 
 .switch-portal-spiral {
@@ -459,9 +478,9 @@ html[data-theme-swap] .theme-switch::before,
   width: 100%;
   height: 100%;
   overflow: visible;
-  mask-image: radial-gradient(closest-side, #000 70%, transparent);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent);
   mix-blend-mode: screen;
-  animation: portalSpin 2.8s linear infinite paused;
+  animation: portalSpin 7s linear infinite;
 }
 
 .switch-portal-spiral g {
@@ -470,33 +489,39 @@ html[data-theme-swap] .theme-switch::before,
 }
 
 .switch-portal-glow {
-  stroke-width: 16;
-  opacity: 0.55;
-  filter: blur(6px);
+  stroke-width: 9;
+  opacity: 0.6;
+  filter: blur(4px);
 }
 
+/* Dashes stream along each arm toward the core. */
 .switch-portal-arms {
-  stroke-width: 3.5;
-  filter: blur(0.6px);
+  stroke-width: 2.2;
+  stroke-dasharray: 16 4;
+  animation: portalInflow 1.2s linear infinite;
+}
+
+.theme-switch[data-aura-active] .switch-portal-arms,
+.theme-switch:focus-visible .switch-portal-arms {
+  animation-duration: 0.45s;
 }
 
 .switch-portal-core {
   position: absolute;
-  inset: 42%;
+  inset: 40%;
   border-radius: 50%;
-  background: radial-gradient(circle, #000 0 48%, #1a0f2a 62%, transparent 74%);
-  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--aura-warm) 55%, transparent),
-    inset 0 0 12px color-mix(in srgb, var(--aura-violet) 60%, transparent);
-  animation: portalPulse 1.6s ease-in-out infinite alternate paused;
-}
-
-.theme-switch[data-aura-active] .switch-portal-spiral,
-.theme-switch[data-aura-active] .switch-portal-core {
-  animation-play-state: running;
+  background: radial-gradient(circle, #000 0 52%, #1a0f2a 70%, transparent 76%);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--aura-warm) 60%, transparent),
+    0 0 22px 6px color-mix(in srgb, var(--aura-violet) 35%, transparent);
+  animation: portalPulse 1.6s ease-in-out infinite alternate;
 }
 
 @keyframes portalSpin {
   to { transform: rotate(360deg); }
+}
+
+@keyframes portalInflow {
+  to { stroke-dashoffset: 20; }
 }
 
 @keyframes portalPulse {
@@ -1312,14 +1337,22 @@ html[data-theme-swap="original"] {
 
   .switch-aura,
   .switch-aura-cursor,
-  .switch-page-lens,
-  .switch-portal {
+  .switch-page-lens {
     display: none;
     transition: none;
   }
 
-  .switch-aura-layer {
+  .switch-aura-layer,
+  .switch-portal::before,
+  .switch-portal-vortex,
+  .switch-portal-spiral,
+  .switch-portal-arms,
+  .switch-portal-core {
     animation: none;
+  }
+
+  .switch-portal {
+    transition: none;
   }
 
   .theme-switch[data-aura-active] {
