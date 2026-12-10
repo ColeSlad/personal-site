@@ -3,6 +3,17 @@
 import { useCallback, useEffect, useId, useRef, type PointerEvent } from "react";
 import { ThemeTransitionLink } from "./ThemeTransition";
 
+// Four arms winding from the rim into the core, drawn once in a 200×200 box centered on 0,0.
+const PORTAL_ARMS = [0, 1, 2, 3].map((arm) => {
+  const points = [];
+  for (let t = 0; t <= 1.0001; t += 0.025) {
+    const radius = 14 + 84 * t;
+    const angle = (arm * Math.PI) / 2 + t * Math.PI * 1.7;
+    points.push(`${(radius * Math.cos(angle)).toFixed(1)} ${(radius * Math.sin(angle)).toFixed(1)}`);
+  }
+  return `M${points.join("L")}`;
+});
+
 export default function ThemeSwitch({ returnToMain = false }: { returnToMain?: boolean }) {
   const lensFilterId = `mode-lens-${useId()}`;
   const activeLink = useRef<HTMLAnchorElement | null>(null);
@@ -120,6 +131,27 @@ export default function ThemeSwitch({ returnToMain = false }: { returnToMain?: b
         backdropFilter: `url("#${lensFilterId}")`,
         WebkitBackdropFilter: `url("#${lensFilterId}")`,
       }} />
+      {!returnToMain && (
+        <span className="switch-portal" aria-hidden="true">
+          <svg className="switch-portal-spiral" viewBox="-100 -100 200 200" focusable="false">
+            <defs>
+              <radialGradient id={`${lensFilterId}-arm`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100">
+                <stop offset="0.12" stopColor="#fff4df" />
+                <stop offset="0.35" stopColor="var(--aura-warm)" />
+                <stop offset="0.65" stopColor="var(--aura-rose)" />
+                <stop offset="1" stopColor="var(--aura-violet)" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <g className="switch-portal-glow" stroke={`url("#${lensFilterId}-arm")`}>
+              {PORTAL_ARMS.map((d) => <path key={d} d={d} />)}
+            </g>
+            <g className="switch-portal-arms" stroke={`url("#${lensFilterId}-arm")`}>
+              {PORTAL_ARMS.map((d) => <path key={d} d={d} />)}
+            </g>
+          </svg>
+          <span className="switch-portal-core" />
+        </span>
+      )}
       <span ref={cursor} className="switch-aura-cursor" aria-hidden="true" />
     </ThemeTransitionLink>
   );
